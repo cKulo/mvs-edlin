@@ -1,2 +1,76 @@
 # mvs-edlin
 Line-oriented text editor for z/OS TSO and MVS Master Console (HLASM, MLWTO, RACF WTOR login, DCB ABEND exit)
+
+# MVS EDLIN — Line-Oriented Editor for z/OS TSO & MVS Console
+
+**MVS EDLIN** is a lightweight, MS-DOS `EDLIN`-inspired line-oriented text editor written in System/370 & MVS/ESA Assembler (**HLASM**) in **1993** by **Christian Kulovits** in Vienna, Austria.
+
+Designed as an emergency and systems programming utility, it runs seamlessly in two modes:
+1. **Interactive TSO Mode (`TPUT`/`TGET`):** Operates like a classic line editor at a TSO terminal.
+2. **MVS Started Task / Console Mode (`MODIFY` / `STOP` via CIB/`QEDIT`):** Allows a systems programmer to edit sequential datasets or PDS members directly from an **MVS Master Console** when TSO or ISPF is unavailable (for example, to fix a broken `SYS1.PARMLIB` or `VTAM` member during recovery).
+
+---
+
+## Key Features
+
+* **Automatic Environment Detection (`EXTRACT FIELDS=(COMM,TSO)`):** Automatically switches between TSO terminal I/O and MVS console `WTO`/`WTOR` + `MODIFY` command processing.
+* **Console RACF Authentication (`RACSTAT` / `RACINIT`):** When started as a console task on a RACF-protected system, prompts the console operator via `WTOR` for userid and password and validates credentials via `RACINIT` (with graceful `FAILSOFT` fallback if RACF is inactive).
+* **Create New PDS Members Gracefully (`DCB ABEND Exit`):** Uses a custom `EXLST` DCB ABEND exit (`X'11'`) to intercept and ignore `S013-18` (*member not found*) during `OPEN INPUT`, allowing `EDLIN` to create brand-new PDS members from scratch upon saving (`E`).
+* **Doubly Linked In-Memory Buffer (`GETMAIN`/`FREEMAIN`):** Loads records of any `LRECL` into a doubly linked list (`LNNXT`/`LNPRV`), enabling instant block moves without memory copying.
+* **Multiline WTO (`MLWTO`) Console Output:** Routes formatted listings (with current-line `*` marker and horizontal column ruler scrolling) and built-in help directly back to the requesting console (`CIBCONID`).
+
+---
+
+## Command Reference
+
+| Command | Syntax | Description |
+| :--- | :--- | :--- |
+| **Edit** | `[row] [data]` | Selects `row` as the current line (`*`) and optionally replaces its text. |
+| **Insert** | `[row]I [data]` | Inserts a new line before `row` (or before current line / at EOF). |
+| **Delete** | `[1st][,last]D` | Deletes a single line or range of lines and frees their storage. |
+| **List** | `[1st][,last][,col]L` | Displays lines with line numbers, current-line `*` marker, and column ruler starting at `col`. |
+| **Move** | `[1st],[last],destM` | Moves a block of lines before `dest`. |
+| **Write** | `[rows]W` | Saves the first `rows` lines (or all lines) to the output file without exiting. |
+| **End** | `E` | Saves all changes to the output file, frees memory, and exits. |
+| **Quit** | `Q` | Prompts for confirmation (`Y/N`) and exits without saving. |
+| **Help** | `?` | Displays the command overview on the console. |
+
+*(Note: `COPY`, `PAGE`, `REPLACE`, and `SEARCH` parser hooks are prepared in the command dispatcher.)*
+
+---
+
+## Sample Started Task JCL & Console Usage
+
+```jcl
+//EDLIN    PROC DSN=,MEM=
+//EDLIN    EXEC PGM=EDLIN
+//STEPLIB  DD   DISP=SHR,DSN=SYS1.LOCAL.LINKLIB
+//IEFRDER  DD   DISP=SHR,DSN=&DSN(&MEM)
+```
+
+Start from the MVS console and issue `MODIFY` (`F`) commands:
+
+```text
+S EDLIN,DSN='SYS1.PARMLIB',MEM=IEASYS00
+F EDLIN,1,20L            * List lines 1 to 20 on the console
+F EDLIN,5 //SYSUT1 DD *  * Replace line 5
+F EDLIN,6I //DD1 DD DISP=SHR,DSN=SYS1.PARMLIB
+F EDLIN,E                * Save changes and terminate
+```
+
+---
+
+## Repository Structure
+
+```text
+mvs-edlin/
+├── README.md          # Documentation, command reference & sample JCL
+└── asm/
+    └── EDLIN.asm      # HLASM source code (AMODE 24 / RMODE 24)
+```
+
+---
+
+## Author
+
+**Christian Kulovits** — Retired IBM Mainframe Systems Programmer (1979–2014), Vienna, Austria.
