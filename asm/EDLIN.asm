@@ -895,18 +895,18 @@ HELP     DS    0H                                                       03810036
                ('Command Overview                    &WHO',L),         X03850033
                ('&SEPRTR',L),                                          X03860033
                ('Edit           row data',D),                          X03870070
-               ('Copy           (1st row),(last row),row(,number)C',D),X03880014
+               ('*Copy          (1st row),(last row),row(,number)C',D),X03880014
                ('Delete         (1st row)(,last row)D',D),             X03890036
                ('End            E',D),                                 X03900014
                ('Help           ?',D),                                 X03910014
                ('Insert         (row)I(data)',D),                      X03920099
                ('List           (1st row)(,last row)(,column)L',D),    X03930052
                ('Move           (1st row),(last row),rowM',D),         X03940014
-               ('Page           (1st row)(,last row)(,column)P',D),    X03950099
+               ('*Page          (1st row)(,last row)(,column)P',D),    X03950099
                ('Quit           Q',D),                                 X03960014
-               ('Replace        (1st row)(,last row)(?)R(old value)(newX03970070
+               ('*Replace       (1st row)(,last row)(?)R(old value)(newX03970070
                 value)',D),                                            X03980070
-               ('Search         (1st row)(,last row)(?)string',D),     X03990036
+               ('*Search        (1st row)(,last row)(?)string',D),     X03990036
                ('Save           (rows)W',DE),                          X04000014
                AREAID=A,DESC=(8,9),MCSFLAG=(REG0,RESP)                  04010018
 *                                                                       04020040
