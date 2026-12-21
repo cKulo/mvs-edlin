@@ -1,6 +1,3 @@
-# mvs-edlin
-Line-oriented text editor for z/OS TSO and MVS Master Console (HLASM, MLWTO, RACF WTOR login, DCB ABEND exit)
-
 # MVS EDLIN — Line-Oriented Editor for z/OS TSO & MVS Console
 
 **MVS EDLIN** is a lightweight, MS-DOS `EDLIN`-inspired line-oriented text editor written in System/370 & MVS/ESA Assembler (**HLASM**) in **1993** by **Christian Kulovits** in Vienna, Austria.
@@ -65,8 +62,12 @@ F EDLIN,E                * Save changes and terminate
 ```text
 mvs-edlin/
 ├── README.md          # Documentation, command reference & sample JCL
-└── asm/
-    └── EDLIN.asm      # HLASM source code (AMODE 24 / RMODE 24)
+├── asm/
+│   └── EDLIN.asm      # HLASM source code (AMODE 24 / RMODE 24)
+└── jcl/
+    └── edlin.jcl      # Job Control Language (assemble, link & run)
+```
+
 ```
 
 ---
