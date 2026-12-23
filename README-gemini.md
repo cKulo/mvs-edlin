@@ -6,6 +6,8 @@ Designed as an emergency and systems programming utility, it runs seamlessly in 
 1. **Interactive TSO Mode (`TPUT`/`TGET`):** Operates like a classic line editor at a TSO terminal.
 2. **MVS Started Task / Console Mode (`MODIFY` / `STOP` via CIB/`QEDIT`):** Allows a systems programmer to edit sequential datasets or PDS members directly from an **MVS Master Console** when TSO or ISPF is unavailable (for example, to fix a broken `SYS1.PARMLIB` or `VTAM` member during recovery).
 
+> **Note on Versions:** The original 1993 source (`EDLIN.asm`) is preserved untouched as a historical baseline. An extended version implementing `COPY`, `PAGE`, `REPLACE`, and `SEARCH` is also provided—community testing and feedback on live MVS/Hercules or z/OS systems are warmly welcomed!
+
 ---
 
 ## Key Features
@@ -26,15 +28,15 @@ Designed as an emergency and systems programming utility, it runs seamlessly in 
 | **Insert** | `[row]I [data]` | Inserts a new line before `row` (or before current line / at EOF). |
 | **Delete** | `[1st][,last]D` | Deletes a single line or range of lines and frees their storage. |
 | **List** | `[1st][,last][,col]L` | Displays lines with line numbers, current-line `*` marker, and column ruler starting at `col`. |
+| **Page** | `[1st][,last][,col]P` | Displays 20 lines (one page) starting at `1st` or the active line, with optional column offset.
 | **Move** | `[1st],[last],destM` | Moves a block of lines before `dest`. |
+| **Copy** | `[1st],[last],destC` | Duplicates a line or block of lines before `dest` (or at EOF).
+| **Search** | `[row]?text` | Scans forward from `row` (or the next line) for `text` and selects the first match.
+| **Replace** | `[row]R /old/new/` | Replaces `old` with `new` on `row` (or the active line) and displays the updated record.
 | **Write** | `[rows]W` | Saves the first `rows` lines (or all lines) to the output file without exiting. |
 | **End** | `E` | Saves all changes to the output file, frees memory, and exits. |
 | **Quit** | `Q` | Prompts for confirmation (`Y/N`) and exits without saving. |
 | **Help** | `?` | Displays the command overview on the console. |
-| **Copy** (`[1st],[last],destC`) — Duplicates a line or block of lines before `dest` (or at EOF).
-| **Page** (`[1st][,last][,col]P`) — Displays 20 lines (one page) starting at `1st` or the active line, with optional column offset.
-| **Replace** (`[row]R /old/new/`) — Replaces `old` with `new` on `row` (or the active line) and displays the updated record.
-| **Search** (`[row]?text`) — Scans forward from `row` (or the next line) for `text` and selects the first match.
 
 *(Note: `COPY`, `PAGE`, `REPLACE`, and `SEARCH` parser hooks are prepared in the command dispatcher.)*
 
