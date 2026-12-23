@@ -6,7 +6,7 @@ Designed as an emergency and systems programming utility, it runs seamlessly in 
 1. **Interactive TSO Mode (`TPUT`/`TGET`):** Operates like a classic line editor at a TSO terminal.
 2. **MVS Started Task / Console Mode (`MODIFY` / `STOP` via CIB/`QEDIT`):** Allows a systems programmer to edit sequential datasets or PDS members directly from an **MVS Master Console** when TSO or ISPF is unavailable (for example, to fix a broken `SYS1.PARMLIB` or `VTAM` member during recovery).
 
-> **Note on Versions:** The original 1993 source (`EDLIN.asm`) is preserved untouched as a historical baseline. An extended version implementing `COPY`, `PAGE`, `REPLACE`, and `SEARCH` is also provided—community testing and feedback on live MVS/Hercules or z/OS systems are warmly welcomed!
+> **Note on Versions:** The original 1993 source (`EDLIN.asm`) is preserved untouched as a historical baseline. An extended version (`EDLINV2.asm`), in which the missing `COPY`, `PAGE`, `REPLACE`, and `SEARCH` commands were implemented with the assistance of Google Gemini, is also provided—community testing and feedback on live MVS/Hercules or z/OS systems are warmly welcomed!
 
 ---
 
@@ -67,11 +67,16 @@ F EDLIN,E                * Save changes and terminate
 
 ```text
 mvs-edlin/
-├── README.md          # Documentation, command reference & sample JCL
+├── README.md                 # Documentation, command reference & sample JCL
+├── READMEV2.md               # Documentation, command reference & sample JCL
 ├── asm/
-│   └── EDLIN.asm      # HLASM source code (AMODE 24 / RMODE 24)
+│   └── EDLIN.asm             # HLASM source code (AMODE 24 / RMODE 24)
+│   └── EDLINV2.asm           # HLASM source code (AMODE 24 / RMODE 24)
+├── docs/
+│   └── CODE_REVIEW.md
+│   └── CODE_REVIEW_DE.md
 └── jcl/
-    └── edlin.jcl      # Job Control Language (assemble, link & run)
+    └── edlin.jcl             # Job Control Language (assemble, link & run)
 ```
 
 ```
