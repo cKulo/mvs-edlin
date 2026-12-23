@@ -115,6 +115,52 @@ IEE600I REPLY TO 03 IS;Y
 ```
 ---
 
+## Real-World Emergency Use Case: Entering a CA Emergency Key (`EKG`) via Master Console
+
+When activating a cold-standby mainframe or recovering a system before TSO/VTAM and ISPF are available, **EDLIN** can be started directly under the Master Subsystem (`SUB=MSTR`) to update critical parameter libraries—such as entering a CA Common Services (`CAS9`) Emergency Key Generation (`EKG`) code into `CAI.PPOPTION(EKG)`:
+
+```text
+S EDLIN.E,SUB=MSTR,DSN=CAI.PPOPTION(EKG)
+
+*51 EDLIN Enter userid
+IEE600I REPLY TO 51 IS;SUPPRESSED
+*52 EDLIN Enter password
+IEE600I REPLY TO 52 IS;SUPPRESSED
+EDLIN    ICH70001I SYSPROG1 LAST ACCESS AT 08:06:08 ON THURSDAY, APRIL 27,
+EDLIN    EDLIN Waiting for requests
+
+F E,L
+EDLIN    Line oriented Editor
+List Output                                       EDLIN, by Christian Kulovits 1993
+... ----+----1----+----2----+----3----+----4----+----5----+----6----+----
+  1 *
+  2 * EKG code dated from 24th April 2006 and valid for 10 days
+  3 *
+  4 EKG(B1478137)
+----------------------------- Bottom of data -----------------------------
+
+F E,4 EKG(B1478137)     EDITED BY EDLIN
+EDLIN    EDLIN Waiting for requests
+
+F E,L
+EDLIN    Line oriented Editor 822
+List Output                                       EDLIN, by Christian Kulovits 1993
+... ----+----1----+----2----+----3----+----4----+----5----+----6----+----
+  1 *
+  2 * EKG code dated from 24th April 2006 and valid for 10 days
+  3 *
+  4*EKG(B1478137)     EDITED BY EDLIN
+----------------------------- Bottom of data -----------------------------
+
+F E,E
+IEF404I EDLIN - ENDED - TIME=09.34.23
+```
+
+### Why This Matters
+* **Zero Subsystem Dependencies (`SUB=MSTR`):** Runs before JES3, VTAM, TSO, or ISPF are active.
+* **Full RACF Authentication (`WTOR` + `RACROUTE`):** Prompts for userid and password via suppressed operator replies (`IEE600I REPLY ... IS;SUPPRESSED`) so credentials never appear in `SYSLOG`.
+* **Line-Oriented Console Editing (`F E,<cmd>`):** Supports listing (`L`), editing (`4 ...`), inserting (`I`), deleting (`D`), searching/replacing (`R`), and saving (`W` / `E`) directly from an HMC/2074 master console.
+
 
 ---
 
