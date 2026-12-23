@@ -53,13 +53,68 @@ Designed as an emergency and systems programming utility, it runs seamlessly in 
 
 Start from the MVS console and issue `MODIFY` (`F`) commands:
 
+## Sample Console Session Output
+
+The following simulated MVS system console session demonstrates starting `EDLIN` as a started task to fix a JCL procedure in `SYS1.PROCLIB(DAILYJOB)`, inspecting lines with the column ruler (`L`), replacing text (`R`), inserting a new DD statement (`I`), verifying the result, and saving cleanly (`E`):
+
 ```text
-S EDLIN,DSN='SYS1.PARMLIB',MEM=IEASYS00
-F EDLIN,1,20L            * List lines 1 to 20 on the console
-F EDLIN,5 //SYSUT1 DD *  * Replace line 5
-F EDLIN,6I //DD1 DD DISP=SHR,DSN=SYS1.PARMLIB
-F EDLIN,E                * Save changes and terminate
+S EDLIN,DSN='SYS1.PROCLIB',MEM=DAILYJOB
+IEF695I START EDLIN    WITH JOBNAME EDLIN    IS ASSIGNED TO USER STCUSER , GROUP SYS1
+\$HASP373 EDLIN    STARTED
+*01 EDLIN  Enter RACF Userid:
+R 01,SYSPROG
+IEE600I REPLY TO 01 IS;SYSPROG
+*02 EDLIN  Enter RACF Password:
+R 02,SUPPRESSED
+IEE600I REPLY TO 02 IS;SUPPRESSED
+EDLIN  The entire input file has been read
+
+F EDLIN,1,10L
+EDLIN
+List Output                         DAILYJOB
+... ----+----1----+----2----+----3----+----4----+----5----+----6----+-
+  1 //DAILYJOB PROC                                                   
+  2 //STEP01   EXEC PGM=IEFBR14                                       
+  3 //SYSPRINT DD SYSOUT=X                                            
+  4 //SYSIN    DD DUMMY                                               
+--------------------------- Bottom of data ---------------------------
+
+F EDLIN,3R /SYSOUT=X/SYSOUT=*/
+EDLIN
+List Output                         DAILYJOB
+... ----+----1----+----2----+----3----+----4----+----5----+----6----+-
+  3*//SYSPRINT DD SYSOUT=*                                            
+--------------------------- Bottom of data ---------------------------
+
+F EDLIN,4I //SYSOUT   DD SYSOUT=*
+
+F EDLIN,1,10L
+EDLIN
+List Output                         DAILYJOB
+... ----+----1----+----2----+----3----+----4----+----5----+----6----+-
+  1 //DAILYJOB PROC                                                   
+  2 //STEP01   EXEC PGM=IEFBR14                                       
+  3 //SYSPRINT DD SYSOUT=*                                            
+  4*//SYSOUT   DD SYSOUT=*                                            
+  5 //SYSIN    DD DUMMY                                               
+--------------------------- Bottom of data ---------------------------
+
+F EDLIN,E
+\$HASP395 EDLIN    ENDED
 ```
+---
+**Aborting an edit session without saving (Q)**
+
+```text
+F EDLIN,2D
+F EDLIN,Q
+*03 EDLIN  Abort edit (Y/N)?
+R 03,Y
+IEE600I REPLY TO 03 IS;Y
+\$HASP395 EDLIN    ENDED
+```
+---
+
 
 ---
 
