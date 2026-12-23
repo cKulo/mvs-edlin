@@ -73,13 +73,6 @@ List Output                         DAILYJOB
   4 //SYSIN    DD DUMMY                                               
 --------------------------- Bottom of data ---------------------------
 
-F EDLIN,3R /SYSOUT=X/SYSOUT=*/
-EDLIN
-List Output                         DAILYJOB
-... ----+----1----+----2----+----3----+----4----+----5----+----6----+-
-  3*//SYSPRINT DD SYSOUT=*                                            
---------------------------- Bottom of data ---------------------------
-
 F EDLIN,4I //SYSOUT   DD SYSOUT=*
 
 F EDLIN,1,10L
@@ -88,7 +81,7 @@ List Output                         DAILYJOB
 ... ----+----1----+----2----+----3----+----4----+----5----+----6----+-
   1 //DAILYJOB PROC                                                   
   2 //STEP01   EXEC PGM=IEFBR14                                       
-  3 //SYSPRINT DD SYSOUT=*                                            
+  3 //SYSPRINT DD SYSOUT=X                                            
   4*//SYSOUT   DD SYSOUT=*                                            
   5 //SYSIN    DD DUMMY                                               
 --------------------------- Bottom of data ---------------------------
@@ -113,11 +106,16 @@ IEE600I REPLY TO 03 IS;Y
 
 ```text
 mvs-edlin/
-├── README.md          # Documentation, command reference & sample JCL
+├── README.md                 # Documentation, command reference & sample JCL
+├── READMEV2.md               # Documentation, command reference & sample JCL
 ├── asm/
-│   └── EDLIN.asm      # HLASM source code (AMODE 24 / RMODE 24)
+│   └── EDLIN.asm             # HLASM source code (AMODE 24 / RMODE 24)
+│   └── EDLINV2.asm           # HLASM source code (AMODE 24 / RMODE 24)
+├── docs/
+│   └── CODE_REVIEW.md
+│   └── CODE_REVIEW_DE.md
 └── jcl/
-    └── edlin.jcl      # Job Control Language (assemble, link & run)
+    └── edlin.jcl             # Job Control Language (assemble, link & run)
 ```
 
 ```
